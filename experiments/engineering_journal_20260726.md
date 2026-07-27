@@ -380,3 +380,39 @@ The target remains unmet: success requires at least 257/513 fatal windows and
 the leader captures 242. Confirmation splits B1-B4 remain sealed. No success
 claim is authorized. The user-owned iteration-001 feature-importance file and
 Claude-side memory/configuration remain untouched.
+
+## Final user-requested run: iteration 086
+
+The user requested that the next model be the last training run and asked for
+an evaluation handoff. The planned NLCD 2016 canopy source was provenance
+audited before use. Current USDA/MRLC services reprocess historical years in
+post-validation product generations, while the original 2019 national archive
+was temporarily unavailable during USDA's announced infrastructure upgrade.
+Neither source was allowed into the eligible benchmark.
+
+The provenance-safe fallback is USGS GAP/LANDFIRE National Terrestrial
+Ecosystems 2011, hosted as unchanged public COGs through Microsoft Planetary
+Computer. Four tiles intersect Vermont; the tracked extractor records original
+asset URLs, item timestamps, byte counts, SHA-256 hashes, the full forest-code
+mapping, and 25 sampling points per fixed road cell. Forest/woodland/swamp and
+related treed classes produce three features: forest fraction, center forest
+indicator, and edge heterogeneity. Coverage is 20,282/20,282 cells; mean forest
+fraction is 0.696. The first download attempt received HTTP 409 because the
+mirror requires short-lived signed URLs. Signing support was added before
+extraction; no partial artifact or model was produced by that attempt.
+
+| Iteration | Controlled change | Fatal recall | Precision | Flag rate | Decision |
+|---|---|---:|---:|---:|---|
+| 086 | Add pre-validation USGS GAP 2011 forest adjacency to iteration 082 | 0.4542 | 0.05001 | 0.07020 | Reject; ties parent recall and adds no policy lift |
+
+High-resolution 2,000-bin comparisons confirm:
+
+- iteration 082 OR 083: recall 0.4717, precision 0.05004, flag 0.07047;
+- iteration 082 OR 086: recall 0.4620, precision 0.05003, flag 0.07053;
+- iteration 083 OR 086: recall 0.4620, precision 0.05002, flag 0.07023.
+
+No further model was trained. The final eligible development leader remains
+iteration 082 OR 083 at 242/513 fatal windows, 15 short of the 257 required
+for 0.50 recall. It satisfies precision and flag-rate limits but fails the
+primary recall gate, so it is not an approved successful model. Confirmation
+splits remain sealed because the development gate was not met.

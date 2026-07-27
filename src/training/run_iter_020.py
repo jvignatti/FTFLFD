@@ -64,6 +64,7 @@ CENSUS_DENSITY_PATH = (
     REPO_ROOT / "data" / "raw" / "vermont_census2010_tract_density.gpkg"
 )
 TERRAIN_PATH = REPO_ROOT / "data" / "raw" / "usgs_terrain_grid.parquet"
+GAP_FOREST_PATH = REPO_ROOT / "data" / "raw" / "usgs_gap_forest_grid.parquet"
 CURVE_INVENTORY_PATH = (
     REPO_ROOT
     / "data"
@@ -155,6 +156,7 @@ INTERSECTION_INVENTORY_FEATURES: list[str] = []
 TRAFFIC_RESEARCH_FEATURES: list[str] = []
 CENSUS_DENSITY_FEATURES: list[str] = []
 TERRAIN_FEATURES: list[str] = []
+GAP_FOREST_FEATURES: list[str] = []
 CORRIDOR_HISTORY = False
 CORRIDOR_ID_COLUMN = "corridor_id"
 CORRIDOR_FEATURES = [
@@ -189,6 +191,7 @@ ALL_FEATURES = (
     + AADT_TREND_FEATURES
     + CENSUS_DENSITY_FEATURES
     + TERRAIN_FEATURES
+    + GAP_FOREST_FEATURES
 )
 
 
@@ -326,6 +329,13 @@ def main() -> None:
         terrain = pd.read_parquet(TERRAIN_PATH)
         exposure = exposure.merge(
             terrain[["segment_id", *TERRAIN_FEATURES]],
+            on="segment_id",
+            validate="one_to_one",
+        )
+    if GAP_FOREST_FEATURES:
+        gap_forest = pd.read_parquet(GAP_FOREST_PATH)
+        exposure = exposure.merge(
+            gap_forest[["segment_id", *GAP_FOREST_FEATURES]],
             on="segment_id",
             validate="one_to_one",
         )
