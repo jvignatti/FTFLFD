@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "iteration": 18,
+  "single_change": "add full-grid official AADT exposure index and measured-link indicator",
+  "source_year": 2024,
+  "measured_cell_fraction": 0.32033330046346514,
+  "feature_gate": {
+    "log1p_aadt_exposure_km": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.13525495553781758
+    },
+    "has_measured_aadt_link": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.1072138720686899
+    }
+  },
+  "best_feasible_operating_point": null,
+  "best_under_precision_and_budget": {
+    "threshold": 0.744660299851084,
+    "recall_combined": 0.5895056374674762,
+    "recall_fatal": 0.4269005847953216,
+    "recall_injury": 0.5970772442588727,
+    "precision": 0.050015452766045125,
+    "f1": 0.09220772173535556,
+    "flag_rate": 0.06634083189405618,
+    "support_total": 2048482,
+    "support_positive": 11530,
+    "support_fatal": 513,
+    "support_injury": 11017,
+    "feasible": true
+  },
+  "feasible_point_moving_block_bootstrap_95ci": null,
+  "accepted": false,
+  "decision": "reject",
+  "coefficients_standardized": {
+    "segment_crash_rate": 0.07153494179936286,
+    "segment_fatal_rate": 0.017238390100395802,
+    "segment_injury_rate": 0.35257194288490373,
+    "segment_pdo_rate": 0.030708928002835905,
+    "month": 0.05254050107439185,
+    "is_winter": 0.003327355225239509,
+    "is_weekend_heavy": 0.03883452651873951,
+    "segment_type_is_grid": 0.0,
+    "log1p_aadt_exposure_km": 2.0614664441766237,
+    "has_measured_aadt_link": -1.1198899352797185
+  },
+  "runtime_seconds": {
+    "fit": 7.849015300045721,
+    "total": 29.625415800022893
+  },
+  "lineage": {
+    "random_seed": 42,
+    "parent_iteration": 12
+  }
+}

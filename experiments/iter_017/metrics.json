@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "iteration": 17,
+  "single_change": "training target combined FSI -> fatal window",
+  "best_feasible_operating_point": null,
+  "best_under_precision_and_budget": {
+    "threshold": 0.5710311713341094,
+    "recall_combined": 0.592194275802255,
+    "recall_fatal": 0.4093567251461988,
+    "recall_injury": 0.6007079967323228,
+    "precision": 0.05017341720063488,
+    "f1": 0.09250904361256758,
+    "flag_rate": 0.06643358350232026,
+    "support_total": 2048482,
+    "support_positive": 11530,
+    "support_fatal": 513,
+    "support_injury": 11017,
+    "feasible": true
+  },
+  "feasible_point_moving_block_bootstrap_95ci": null,
+  "accepted": false,
+  "decision": "reject",
+  "coefficients_standardized": {
+    "segment_crash_rate": -0.01303471334565108,
+    "segment_fatal_rate": 0.11824368208958848,
+    "segment_injury_rate": 0.998429122337877,
+    "segment_pdo_rate": -0.15683798428085813,
+    "month": 0.11879300129352127,
+    "is_winter": -0.1718267519665046,
+    "is_weekend_heavy": -0.0004757025913470492,
+    "segment_type_is_grid": 0.0
+  },
+  "runtime_seconds": {
+    "fit": 4.041509600006975,
+    "total": 18.480515200062655
+  },
+  "lineage": {
+    "random_seed": 42,
+    "parent_iteration": 12
+  }
+}

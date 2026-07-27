@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "iteration": 23,
+  "single_change": "combined FSI target -> fatal-window target",
+  "hyperparameters": {
+    "boosting_type": "gbdt",
+    "class_weight": "balanced",
+    "colsample_bytree": 1.0,
+    "importance_type": "split",
+    "learning_rate": 0.05,
+    "max_depth": -1,
+    "min_child_samples": 500,
+    "min_child_weight": 0.001,
+    "min_split_gain": 0.0,
+    "n_estimators": 300,
+    "n_jobs": -1,
+    "num_leaves": 31,
+    "objective": "binary",
+    "random_state": 42,
+    "reg_alpha": 0.0,
+    "reg_lambda": 1.0,
+    "subsample": 1.0,
+    "subsample_for_bin": 200000,
+    "subsample_freq": 0,
+    "verbosity": -1
+  },
+  "best_feasible_operating_point": null,
+  "best_under_precision_and_budget": {
+    "threshold": 0.7055712987632219,
+    "recall_combined": 0.18889852558542933,
+    "recall_fatal": 0.09941520467836257,
+    "recall_injury": 0.19306526277571026,
+    "precision": 0.05,
+    "f1": 0.0790706117262661,
+    "flag_rate": 0.021264526610436412,
+    "support_total": 2048482,
+    "support_positive": 11530,
+    "support_fatal": 513,
+    "support_injury": 11017,
+    "feasible": true
+  },
+  "feasible_point_moving_block_bootstrap_95ci": null,
+  "accepted": false,
+  "decision": "reject",
+  "feature_importance": {
+    "segment_crash_rate": 1072,
+    "segment_fatal_rate": 431,
+    "segment_injury_rate": 1033,
+    "segment_pdo_rate": 1096,
+    "month": 670,
+    "is_winter": 75,
+    "is_weekend_heavy": 52,
+    "segment_type_is_grid": 0,
+    "log1p_aadt_exposure_km": 2115,
+    "has_measured_aadt_link": 0,
+    "funcl_1_2_fraction": 371,
+    "funcl_3_4_fraction": 756,
+    "nhs_road_fraction": 440,
+    "speed_limit_known_fraction": 798,
+    "speed_limit_max": 91
+  },
+  "runtime_seconds": {
+    "fit": 28.40365120000206,
+    "total": 62.914407000062056
+  },
+  "lineage": {
+    "random_seed": 42,
+    "parent_iteration": 22
+  }
+}

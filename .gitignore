@@ -17,6 +17,14 @@ __pycache__/
 !data/raw/pull_aadt.py 
 !data/raw/pull_road_centerline.py
 !data/raw/pull_road_centerline_geometry.py
+!data/raw/pull_aadt_geometry.py
+!data/raw/pull_aran_geometry.py
+!data/raw/pull_hcl_geometry.py
+!data/raw/pull_road_width_geometry.py
+!data/raw/pull_speed_limit_geometry.py
+!data/raw/pull_curve_inventory.py
+!data/raw/pull_roadway_inventory.py
+!data/raw/pull_intersection_inventory.py
 
 # Reproducible generated experiment payloads (metrics/configs remain tracked)
 experiments/**/train_expanding_rates.parquet

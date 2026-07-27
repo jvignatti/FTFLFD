@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "iteration": 22,
+  "single_change": "add official road class and speed attributes",
+  "hyperparameters": {
+    "boosting_type": "gbdt",
+    "class_weight": "balanced",
+    "colsample_bytree": 1.0,
+    "importance_type": "split",
+    "learning_rate": 0.05,
+    "max_depth": -1,
+    "min_child_samples": 500,
+    "min_child_weight": 0.001,
+    "min_split_gain": 0.0,
+    "n_estimators": 300,
+    "n_jobs": -1,
+    "num_leaves": 31,
+    "objective": "binary",
+    "random_state": 42,
+    "reg_alpha": 0.0,
+    "reg_lambda": 1.0,
+    "subsample": 1.0,
+    "subsample_for_bin": 200000,
+    "subsample_freq": 0,
+    "verbosity": -1
+  },
+  "best_feasible_operating_point": null,
+  "best_under_precision_and_budget": {
+    "threshold": 0.7386877611376345,
+    "recall_combined": 0.6165654813529922,
+    "recall_fatal": 0.39571150097465885,
+    "recall_injury": 0.6268494145411636,
+    "precision": 0.0501226803542219,
+    "f1": 0.09270875445025496,
+    "flag_rate": 0.0692376110700509,
+    "support_total": 2048482,
+    "support_positive": 11530,
+    "support_fatal": 513,
+    "support_injury": 11017,
+    "feasible": true
+  },
+  "feasible_point_moving_block_bootstrap_95ci": null,
+  "accepted": false,
+  "decision": "reject",
+  "feature_importance": {
+    "segment_crash_rate": 1373,
+    "segment_fatal_rate": 324,
+    "segment_injury_rate": 938,
+    "segment_pdo_rate": 889,
+    "month": 792,
+    "is_winter": 78,
+    "is_weekend_heavy": 53,
+    "segment_type_is_grid": 0,
+    "log1p_aadt_exposure_km": 2256,
+    "has_measured_aadt_link": 0,
+    "funcl_1_2_fraction": 248,
+    "funcl_3_4_fraction": 652,
+    "nhs_road_fraction": 380,
+    "speed_limit_known_fraction": 815,
+    "speed_limit_max": 202
+  },
+  "runtime_seconds": {
+    "fit": 28.09261100005824,
+    "total": 62.2598479000153
+  },
+  "lineage": {
+    "random_seed": 42,
+    "parent_iteration": 20
+  }
+}

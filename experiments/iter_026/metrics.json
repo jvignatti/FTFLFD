@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "iteration": 26,
+  "single_change": "increase tree leaves and reduce minimum leaf observations",
+  "hyperparameters": {
+    "boosting_type": "gbdt",
+    "class_weight": "balanced",
+    "colsample_bytree": 1.0,
+    "importance_type": "split",
+    "learning_rate": 0.05,
+    "max_depth": -1,
+    "min_child_samples": 100,
+    "min_child_weight": 0.001,
+    "min_split_gain": 0.0,
+    "n_estimators": 300,
+    "n_jobs": -1,
+    "num_leaves": 127,
+    "objective": "binary",
+    "random_state": 42,
+    "reg_alpha": 0.0,
+    "reg_lambda": 1.0,
+    "subsample": 1.0,
+    "subsample_for_bin": 200000,
+    "subsample_freq": 0,
+    "verbosity": -1
+  },
+  "fatal_weight_multiplier": 1.0,
+  "best_feasible_operating_point": null,
+  "best_under_precision_and_budget": {
+    "threshold": 0.7179600041886527,
+    "recall_combined": 0.6098005203816131,
+    "recall_fatal": 0.40350877192982454,
+    "recall_injury": 0.6194063719705909,
+    "precision": 0.05001636148932235,
+    "f1": 0.0924499026981539,
+    "flag_rate": 0.06862349779007089,
+    "support_total": 2048482,
+    "support_positive": 11530,
+    "support_fatal": 513,
+    "support_injury": 11017,
+    "feasible": true
+  },
+  "feasible_point_moving_block_bootstrap_95ci": null,
+  "accepted": false,
+  "decision": "reject",
+  "feature_importance": {
+    "segment_crash_rate": 4078,
+    "segment_fatal_rate": 632,
+    "segment_injury_rate": 3094,
+    "segment_pdo_rate": 2933,
+    "month": 2919,
+    "is_winter": 220,
+    "is_weekend_heavy": 238,
+    "segment_type_is_grid": 0,
+    "log1p_aadt_exposure_km": 4082,
+    "has_measured_aadt_link": 0,
+    "funcl_1_2_fraction": 469,
+    "funcl_3_4_fraction": 1072,
+    "nhs_road_fraction": 591,
+    "speed_limit_known_fraction": 1674,
+    "speed_limit_max": 232,
+    "grid_row": 7747,
+    "grid_col": 7819
+  },
+  "runtime_seconds": {
+    "fit": 34.90926899993792,
+    "total": 70.55304389994126
+  },
+  "lineage": {
+    "random_seed": 42,
+    "parent_iteration": 24
+  }
+}

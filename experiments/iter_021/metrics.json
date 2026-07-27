@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "iteration": 21,
+  "single_change": "add full-grid road peer-group composition",
+  "feature_gate_sample_rows": 1000000,
+  "feature_gate": {
+    "funcl_unclassified_fraction": {
+      "coverage": 1.0,
+      "sample_spearman_with_label": -0.03212843743564972
+    },
+    "funcl_1_2_fraction": {
+      "coverage": 1.0,
+      "sample_spearman_with_label": 0.08548586518116141
+    },
+    "funcl_3_4_fraction": {
+      "coverage": 1.0,
+      "sample_spearman_with_label": 0.1250246016772551
+    },
+    "nhs_road_fraction": {
+      "coverage": 1.0,
+      "sample_spearman_with_label": 0.11561006224790103
+    },
+    "speed_limit_known_fraction": {
+      "coverage": 1.0,
+      "sample_spearman_with_label": 0.06518440879643413
+    },
+    "speed_limit_max": {
+      "coverage": 1.0,
+      "sample_spearman_with_label": 0.07350366014139513
+    }
+  },
+  "selected_features": [
+    "funcl_1_2_fraction",
+    "funcl_3_4_fraction",
+    "nhs_road_fraction",
+    "speed_limit_known_fraction",
+    "speed_limit_max"
+  ],
+  "best_feasible_operating_point": null,
+  "best_under_precision_and_budget": {
+    "threshold": 0.7139457500798323,
+    "recall_combined": 0.5604509973980919,
+    "recall_fatal": 0.40350877192982454,
+    "recall_injury": 0.567758918035763,
+    "precision": 0.05035612424606081,
+    "f1": 0.09240933531632536,
+    "flag_rate": 0.06264443622155333,
+    "support_total": 2048482,
+    "support_positive": 11530,
+    "support_fatal": 513,
+    "support_injury": 11017,
+    "feasible": true
+  },
+  "feasible_point_moving_block_bootstrap_95ci": null,
+  "accepted": false,
+  "decision": "reject",
+  "runtime_seconds": {
+    "fit": 7.92678400001023,
+    "total": 43.93639130005613
+  },
+  "lineage": {
+    "random_seed": 42,
+    "parent_iteration": 12
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "iteration": 34,
+  "single_change": "LightGBM -> CatBoost with ordered road-cell statistics",
+  "hyperparameters": {
+    "iterations": 300,
+    "learning_rate": 0.05,
+    "depth": 8,
+    "loss_function": "Logloss",
+    "random_seed": 42,
+    "verbose": false,
+    "auto_class_weights": "Balanced",
+    "allow_writing_files": false
+  },
+  "fatal_weight_multiplier": 1.0,
+  "severity_alpha_search": {},
+  "best_feasible_operating_point": null,
+  "best_under_precision_and_budget": {
+    "threshold": 0.70433313709085,
+    "recall_combined": 0.5936686903729401,
+    "recall_fatal": 0.391812865497076,
+    "recall_injury": 0.6030679858400654,
+    "precision": 0.05010577479119544,
+    "f1": 0.09241195887701581,
+    "flag_rate": 0.06668889450822608,
+    "support_total": 2048482,
+    "support_positive": 11530,
+    "support_fatal": 513,
+    "support_injury": 11017,
+    "feasible": true
+  },
+  "feasible_point_moving_block_bootstrap_95ci": null,
+  "accepted": false,
+  "decision": "reject",
+  "feature_importance": {
+    "segment_id": 11.784650369889668,
+    "segment_crash_rate": 21.354324139552798,
+    "segment_fatal_rate": 0.5151161050116536,
+    "segment_injury_rate": 13.808600268995692,
+    "segment_pdo_rate": 9.50218737143825,
+    "month": 5.415334248585465,
+    "is_winter": 0.9032418674315652,
+    "is_weekend_heavy": 0.6654814562343011,
+    "segment_type_is_grid": 0.0,
+    "log1p_aadt_exposure_km": 8.834988882867377,
+    "has_measured_aadt_link": 2.601305272213543,
+    "funcl_1_2_fraction": 0.4948124027586222,
+    "funcl_3_4_fraction": 1.3029697297060865,
+    "nhs_road_fraction": 0.6849459448503661,
+    "speed_limit_known_fraction": 1.046395851305235,
+    "speed_limit_max": 0.9936386944331906,
+    "road_sinuosity_max": 4.404380319958864,
+    "turn_radians_per_km_mean": 6.512676598631757,
+    "turn_radians_per_km_max": 2.6344909418428166,
+    "grid_row": 2.496061338737912,
+    "grid_col": 4.044398195554751
+  },
+  "runtime_seconds": {
+    "fit": 596.7404279999901,
+    "total": 638.2814682000317
+  },
+  "lineage": {
+    "random_seed": 42,
+    "parent_iteration": 31
+  }
+}

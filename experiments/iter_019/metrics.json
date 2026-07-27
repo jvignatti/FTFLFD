@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "iteration": 19,
+  "single_change": "add strictly as-of 30/90/365-day rolling crash counts",
+  "feature_gate": {
+    "recent_30d_all_count": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.1670244942758666
+    },
+    "recent_30d_fatal_count": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.00800203492650664
+    },
+    "recent_30d_injury_count": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.11615990601894188
+    },
+    "recent_30d_pdo_count": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.16991455615305806
+    },
+    "recent_90d_all_count": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.16102021617307888
+    },
+    "recent_90d_fatal_count": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.013910733467754578
+    },
+    "recent_90d_injury_count": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.1428410246924744
+    },
+    "recent_90d_pdo_count": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.16404422103570432
+    },
+    "recent_365d_all_count": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.14908760463082246
+    },
+    "recent_365d_fatal_count": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.026807796057675057
+    },
+    "recent_365d_injury_count": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.15158859961483828
+    },
+    "recent_365d_pdo_count": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.1516649473529265
+    }
+  },
+  "selected_features": [
+    "recent_30d_all_count",
+    "recent_30d_injury_count",
+    "recent_30d_pdo_count",
+    "recent_90d_all_count",
+    "recent_90d_injury_count",
+    "recent_90d_pdo_count",
+    "recent_365d_all_count",
+    "recent_365d_injury_count",
+    "recent_365d_pdo_count"
+  ],
+  "best_feasible_operating_point": null,
+  "best_under_precision_and_budget": {
+    "threshold": 0.5075334317584316,
+    "recall_combined": 0.6013009540329575,
+    "recall_fatal": 0.40350877192982454,
+    "recall_injury": 0.6105110284106381,
+    "precision": 0.050147556635708704,
+    "f1": 0.09257454166722302,
+    "flag_rate": 0.0674899755038121,
+    "support_total": 2048482,
+    "support_positive": 11530,
+    "support_fatal": 513,
+    "support_injury": 11017,
+    "feasible": true
+  },
+  "feasible_point_moving_block_bootstrap_95ci": null,
+  "accepted": false,
+  "decision": "reject",
+  "runtime_seconds": {
+    "fit": 19.841043499996886,
+    "total": 1361.2734426000388
+  },
+  "lineage": {
+    "random_seed": 42,
+    "parent_iteration": 12
+  }
+}

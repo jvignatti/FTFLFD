@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "iteration": 15,
+  "single_change": "add fully covered road geometry and topology features",
+  "feature_gate": {
+    "road_length_km": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.10286150526719952
+    },
+    "road_piece_count": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.10203354787695716
+    },
+    "intersection_count": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.10428356081145947
+    }
+  },
+  "best_feasible_operating_point": null,
+  "best_under_precision_and_budget": {
+    "threshold": 0.6704451797483544,
+    "recall_combined": 0.5475281873373807,
+    "recall_fatal": 0.30409356725146197,
+    "recall_injury": 0.5588635744758101,
+    "precision": 0.05001941193715286,
+    "f1": 0.09166479116602899,
+    "flag_rate": 0.06161196437166643,
+    "support_total": 2048482,
+    "support_positive": 11530,
+    "support_fatal": 513,
+    "support_injury": 11017,
+    "feasible": true
+  },
+  "feasible_point_moving_block_bootstrap_95ci": null,
+  "coefficients_standardized": {
+    "segment_crash_rate": 0.0338664244037504,
+    "segment_fatal_rate": 0.07261077837206818,
+    "segment_injury_rate": 0.7961910619766118,
+    "segment_pdo_rate": -0.07496854186684472,
+    "month": 0.04096953557092417,
+    "is_winter": 0.01233596672186007,
+    "is_weekend_heavy": 0.03429231835911883,
+    "segment_type_is_grid": 0.0,
+    "road_length_km": 0.9031043842231257,
+    "road_piece_count": 0.0663206637836175,
+    "intersection_count": -0.25508973424516507
+  },
+  "accepted": false,
+  "decision": "reject",
+  "runtime_seconds": {
+    "fit": 7.522581800003536,
+    "total": 33.64114479999989
+  },
+  "lineage": {
+    "random_seed": 42,
+    "parent_iteration": 12
+  }
+}

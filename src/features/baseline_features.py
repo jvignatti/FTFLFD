@@ -19,9 +19,12 @@ Feature list (8 features):
   8. segment_type_is_grid   — 1 if grid cell, 0 if LRS segment
 """
 
+import calendar
+
 import pandas as pd
 import numpy as np
 from pathlib import Path
+from scipy.ndimage import gaussian_filter
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SPLITS_DIR = REPO_ROOT / "data" / "splits"
@@ -86,6 +89,48 @@ def add_calendar_features(windows: pd.DataFrame) -> pd.DataFrame:
     df["month"] = df["window_start"].dt.month
     df["is_winter"] = df["month"].isin([11, 12, 1, 2, 3]).astype(int)
     df["is_weekend_heavy"] = df["month"].isin([6, 7, 8, 9, 10]).astype(int)
+    return df
+
+
+def add_extended_calendar_features(windows: pd.DataFrame) -> pd.DataFrame:
+    """Add deterministic seasonal-cycle and major travel-holiday exposure."""
+    df = windows.copy()
+    start = pd.to_datetime(df["window_start"])
+    day = start.dt.dayofyear
+    angle = 2 * np.pi * day / 365.25
+    df["day_of_year_sin"] = np.sin(angle)
+    df["day_of_year_cos"] = np.cos(angle)
+    df["iso_week"] = start.dt.isocalendar().week.astype(int)
+    holidays: list[pd.Timestamp] = []
+    for year in range(int(start.dt.year.min()), int(start.dt.year.max()) + 2):
+        may_mondays = [
+            week[calendar.MONDAY]
+            for week in calendar.monthcalendar(year, 5)
+            if week[calendar.MONDAY]
+        ]
+        november_thursdays = [
+            week[calendar.THURSDAY]
+            for week in calendar.monthcalendar(year, 11)
+            if week[calendar.THURSDAY]
+        ]
+        holidays.extend(
+            [
+                pd.Timestamp(year, 1, 1),
+                pd.Timestamp(year, 7, 4),
+                pd.Timestamp(year, 12, 25),
+                pd.Timestamp(year, 5, may_mondays[-1]),
+                pd.Timestamp(year, 9, 1)
+                + pd.offsets.WeekOfMonth(week=0, weekday=calendar.MONDAY),
+                pd.Timestamp(year, 11, november_thursdays[3]),
+            ]
+        )
+    starts = start.to_numpy(dtype="datetime64[ns]")
+    ends = starts + np.timedelta64(30, "D")
+    overlap = np.zeros(len(df), dtype=np.int8)
+    for holiday in holidays:
+        date = holiday.to_datetime64()
+        overlap |= ((starts <= date) & (date < ends)).astype(np.int8)
+    df["contains_major_travel_holiday"] = overlap
     return df
 
 
@@ -213,6 +258,135 @@ def compute_expanding_segment_rates(
         values[positions] = counts / elapsed_years[:, None]
 
     return pd.DataFrame(values, columns=rate_columns, index=windows.index)
+
+
+def compute_rolling_segment_counts(
+    windows: pd.DataFrame,
+    historical_crashes: pd.DataFrame,
+    lookback_days: tuple[int, ...] = (30, 90, 365),
+) -> pd.DataFrame:
+    """Count strictly prior crashes in fixed rolling lookback periods."""
+    required_windows = {"segment_id", "window_start"}
+    required_crashes = {"segment_id", "event_date", "severity_class"}
+    if missing := required_windows - set(windows.columns):
+        raise ValueError(f"Windows missing required columns: {sorted(missing)}")
+    if missing := required_crashes - set(historical_crashes.columns):
+        raise ValueError(f"Crashes missing required columns: {sorted(missing)}")
+    if not lookback_days or any(days <= 0 for days in lookback_days):
+        raise ValueError("lookback_days must contain positive integers")
+
+    work = windows[["segment_id", "window_start"]].reset_index(drop=True).copy()
+    work["window_start"] = pd.to_datetime(work["window_start"])
+    crashes = historical_crashes.dropna(subset=["segment_id", "event_date"]).copy()
+    crashes["event_date"] = pd.to_datetime(crashes["event_date"])
+    crashes = crashes.sort_values(["segment_id", "event_date"], kind="mergesort")
+    severities = ("all", "fatal", "injury", "pdo")
+    columns = [
+        f"recent_{days}d_{severity}_count"
+        for days in lookback_days
+        for severity in severities
+    ]
+    values = np.zeros((len(work), len(columns)), dtype=np.int16)
+    crash_groups = {
+        key: group for key, group in crashes.groupby("segment_id", sort=False)
+    }
+
+    for segment_id, positions in work.groupby("segment_id", sort=False).indices.items():
+        group = crash_groups.get(segment_id)
+        if group is None:
+            continue
+        event_ns = group["event_date"].to_numpy(dtype="datetime64[ns]").astype("int64")
+        window_ns = (
+            work.iloc[positions]["window_start"]
+            .to_numpy(dtype="datetime64[ns]")
+            .astype("int64")
+        )
+        severity = group["severity_class"].to_numpy()
+        cumulative = {
+            "all": np.arange(1, len(group) + 1),
+            "fatal": np.cumsum(severity == "fatal"),
+            "injury": np.cumsum(severity == "injury"),
+            "pdo": np.cumsum(severity == "pdo"),
+        }
+        right = np.searchsorted(event_ns, window_ns, side="left")
+        column_index = 0
+        for days in lookback_days:
+            lower_ns = window_ns - pd.Timedelta(days=days).value
+            left = np.searchsorted(event_ns, lower_ns, side="left")
+            for name in severities:
+                prefix = np.r_[0, cumulative[name]]
+                values[positions, column_index] = prefix[right] - prefix[left]
+                column_index += 1
+    return pd.DataFrame(values, columns=columns, index=windows.index)
+
+
+def compute_expanding_spatial_kde(
+    windows: pd.DataFrame,
+    historical_crashes: pd.DataFrame,
+    universe: pd.DataFrame,
+    fatal_sigmas: tuple[float, ...] = (1.5, 3.0, 6.0),
+    all_sigma: float = 3.0,
+) -> pd.DataFrame:
+    """Compute strictly-prior Gaussian crash densities on the fixed grid."""
+    required_windows = {"segment_id", "window_start"}
+    required_crashes = {"event_date", "severity_class", "grid_row", "grid_col"}
+    required_universe = {"segment_id", "grid_row", "grid_col"}
+    if missing := required_windows - set(windows.columns):
+        raise ValueError(f"Windows missing KDE columns: {sorted(missing)}")
+    if missing := required_crashes - set(historical_crashes.columns):
+        raise ValueError(f"Crashes missing KDE columns: {sorted(missing)}")
+    if missing := required_universe - set(universe.columns):
+        raise ValueError(f"Universe missing KDE columns: {sorted(missing)}")
+    if not fatal_sigmas or any(sigma <= 0 for sigma in fatal_sigmas) or all_sigma <= 0:
+        raise ValueError("KDE bandwidths must be positive")
+
+    min_row, max_row = int(universe.grid_row.min()), int(universe.grid_row.max())
+    min_col, max_col = int(universe.grid_col.min()), int(universe.grid_col.max())
+    shape = (max_row - min_row + 1, max_col - min_col + 1)
+    lookup = universe.set_index("segment_id")[["grid_row", "grid_col"]]
+    window_rows = windows["segment_id"].map(lookup["grid_row"]).to_numpy() - min_row
+    window_cols = windows["segment_id"].map(lookup["grid_col"]).to_numpy() - min_col
+    starts = pd.to_datetime(windows["window_start"])
+    columns = [f"fatal_kde_sigma_{sigma:g}" for sigma in fatal_sigmas]
+    columns.append(f"all_kde_sigma_{all_sigma:g}")
+    values = np.zeros((len(windows), len(columns)), dtype=np.float32)
+
+    crashes = historical_crashes.dropna(
+        subset=["event_date", "grid_row", "grid_col"]
+    ).copy()
+    crashes["event_date"] = pd.to_datetime(crashes["event_date"])
+    crashes = crashes.sort_values("event_date", kind="mergesort")
+    event_ns = crashes["event_date"].to_numpy(dtype="datetime64[ns]").astype("int64")
+    crash_rows = crashes["grid_row"].astype(int).to_numpy() - min_row
+    crash_cols = crashes["grid_col"].astype(int).to_numpy() - min_col
+    crash_fatal = crashes["severity_class"].eq("fatal").to_numpy()
+    all_counts = np.zeros(shape, dtype=np.float32)
+    fatal_counts = np.zeros(shape, dtype=np.float32)
+    pointer = 0
+    cached_pointer = -1
+    cached_surfaces: list[np.ndarray] = []
+    for start, positions in starts.groupby(starts, sort=True).groups.items():
+        cutoff = np.searchsorted(event_ns, pd.Timestamp(start).value, side="left")
+        if cutoff > pointer:
+            np.add.at(all_counts, (crash_rows[pointer:cutoff], crash_cols[pointer:cutoff]), 1)
+            fatal_slice = np.flatnonzero(crash_fatal[pointer:cutoff]) + pointer
+            np.add.at(fatal_counts, (crash_rows[fatal_slice], crash_cols[fatal_slice]), 1)
+            pointer = cutoff
+        if pointer != cached_pointer:
+            cached_surfaces = [
+                gaussian_filter(fatal_counts, sigma=sigma, mode="constant")
+                for sigma in fatal_sigmas
+            ]
+            cached_surfaces.append(
+                gaussian_filter(all_counts, sigma=all_sigma, mode="constant")
+            )
+            cached_pointer = pointer
+        pos = np.asarray(list(positions), dtype=np.int64)
+        for column_index, surface in enumerate(cached_surfaces):
+            values[pos, column_index] = surface[
+                window_rows[pos].astype(int), window_cols[pos].astype(int)
+            ]
+    return pd.DataFrame(values, columns=columns, index=windows.index)
 
 
 def prepare_xy(df: pd.DataFrame):

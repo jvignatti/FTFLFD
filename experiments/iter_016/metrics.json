@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "iteration": 16,
+  "single_change": "LogisticRegression -> HistGradientBoostingClassifier",
+  "hyperparameters": {
+    "categorical_features": "from_dtype",
+    "class_weight": "balanced",
+    "early_stopping": true,
+    "interaction_cst": null,
+    "l2_regularization": 1.0,
+    "learning_rate": 0.1,
+    "loss": "log_loss",
+    "max_bins": 255,
+    "max_depth": null,
+    "max_features": 1.0,
+    "max_iter": 100,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 100,
+    "monotonic_cst": null,
+    "n_iter_no_change": 10,
+    "random_state": 42,
+    "scoring": "loss",
+    "tol": 1e-07,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "iterations_fitted": 100,
+  "best_feasible_operating_point": null,
+  "best_under_precision_and_budget": {
+    "threshold": 0.7349514139336911,
+    "recall_combined": 0.6110147441457069,
+    "recall_fatal": 0.38011695906432746,
+    "recall_injury": 0.6217663610783335,
+    "precision": 0.0500383544519575,
+    "f1": 0.0925014114835677,
+    "flag_rate": 0.06872991805639493,
+    "support_total": 2048482,
+    "support_positive": 11530,
+    "support_fatal": 513,
+    "support_injury": 11017,
+    "feasible": true
+  },
+  "feasible_point_moving_block_bootstrap_95ci": null,
+  "accepted": false,
+  "decision": "reject",
+  "runtime_seconds": {
+    "fit": 33.331535700010136,
+    "total": 48.46187570004258
+  },
+  "lineage": {
+    "random_seed": 42,
+    "parent_iteration": 12
+  }
+}
