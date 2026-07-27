@@ -33,6 +33,7 @@ from src.features.road_grid_universe import (
     build_grid_intersection_inventory_features,
     build_grid_traffic_research_features,
     build_grid_dominant_corridors,
+    build_grid_census_density_features,
     build_grid_hcl_features,
     build_grid_road_width_features,
     build_grid_certified_speed_features,
@@ -57,6 +58,9 @@ ARAN_PATH = REPO_ROOT / "data" / "raw" / "vtrans_aran_2015.gpkg"
 HCL_PATH = REPO_ROOT / "data" / "raw" / "vtrans_hcl_2012_2016.gpkg"
 ROAD_WIDTH_PATH = REPO_ROOT / "data" / "raw" / "vtrans_road_width.gpkg"
 SPEED_LIMIT_PATH = REPO_ROOT / "data" / "raw" / "vtrans_speed_limits.gpkg"
+CENSUS_DENSITY_PATH = (
+    REPO_ROOT / "data" / "raw" / "vermont_census2010_tract_density.gpkg"
+)
 CURVE_INVENTORY_PATH = (
     REPO_ROOT
     / "data"
@@ -99,6 +103,8 @@ MIN_CHILD_SAMPLES = 500
 TWO_STAGE_SEVERITY = False
 MODEL_KIND = "lightgbm"
 SEVERITY_TARGET_BONUS = 4.0
+POISSON_FATAL_WEIGHT = 25.0
+POISSON_TARGET_KIND = "severity"
 RANK_FATAL_GAIN = 5
 RANK_QUERY_PARTITIONS = 3
 RANK_TRUNCATION_LEVEL = 3_000
@@ -142,6 +148,7 @@ CURVE_INVENTORY_FEATURES: list[str] = []
 VERTICAL_CURVE_FEATURES: list[str] = []
 INTERSECTION_INVENTORY_FEATURES: list[str] = []
 TRAFFIC_RESEARCH_FEATURES: list[str] = []
+CENSUS_DENSITY_FEATURES: list[str] = []
 CORRIDOR_HISTORY = False
 CORRIDOR_ID_COLUMN = "corridor_id"
 CORRIDOR_FEATURES = [
@@ -159,6 +166,7 @@ SPATIAL_KDE_FEATURES = [
     "all_kde_sigma_3",
 ]
 TRAIN_ROW_START: pd.Timestamp | None = None
+TRAIN_WINDOW_STRIDE = 1
 ALL_FEATURES = (
     FEATURE_COLUMNS
     + EXPOSURE_FEATURES
@@ -173,6 +181,7 @@ ALL_FEATURES = (
     + INTERSECTION_INVENTORY_FEATURES
     + TRAFFIC_RESEARCH_FEATURES
     + AADT_TREND_FEATURES
+    + CENSUS_DENSITY_FEATURES
 )
 
 
@@ -291,6 +300,17 @@ def main() -> None:
         exposure = exposure.merge(
             build_grid_traffic_research_features(traffic_research, universe)[
                 ["segment_id", *TRAFFIC_RESEARCH_FEATURES]
+            ],
+            on="segment_id",
+            validate="one_to_one",
+        )
+    if CENSUS_DENSITY_FEATURES:
+        census_tracts = gpd.read_file(
+            CENSUS_DENSITY_PATH, layer="census2010_tract_density"
+        )
+        exposure = exposure.merge(
+            build_grid_census_density_features(census_tracts, universe)[
+                ["segment_id", *CENSUS_DENSITY_FEATURES]
             ],
             on="segment_id",
             validate="one_to_one",
@@ -417,6 +437,9 @@ def main() -> None:
     train["segment_type_is_grid"] = 1
     if TRAIN_ROW_START is not None:
         train = train.loc[train["window_start"] >= TRAIN_ROW_START].copy()
+    if TRAIN_WINDOW_STRIDE > 1:
+        training_starts = np.sort(train["window_start"].unique())[::TRAIN_WINDOW_STRIDE]
+        train = train.loc[train["window_start"].isin(training_starts)].copy()
     static = compute_segment_rates(train_crashes).drop(columns="segment_type")
     val = val.merge(static, on="segment_id", how="left", validate="many_to_one")
     if CORRIDOR_HISTORY:
@@ -488,6 +511,18 @@ def main() -> None:
             n_jobs=-1,
             verbosity=-1,
         )
+    elif MODEL_KIND == "poisson_severity":
+        model = LGBMRegressor(
+            objective="poisson",
+            n_estimators=N_ESTIMATORS,
+            learning_rate=0.05,
+            num_leaves=NUM_LEAVES,
+            min_child_samples=MIN_CHILD_SAMPLES,
+            reg_lambda=1.0,
+            random_state=RANDOM_SEED,
+            n_jobs=-1,
+            verbosity=-1,
+        )
     elif MODEL_KIND == "xgboost":
         model = XGBClassifier(
             objective="binary:logistic",
@@ -545,6 +580,17 @@ def main() -> None:
         fit_target = train["label"] + SEVERITY_TARGET_BONUS * train["has_fatal"]
         sample_weight = 1.0 + 87.0 * train["label"].to_numpy()
         fit_kwargs["sample_weight"] = sample_weight
+    elif MODEL_KIND == "poisson_severity":
+        if POISSON_TARGET_KIND == "fatal":
+            fit_target = train["fatal_count"].astype(float)
+        elif POISSON_TARGET_KIND == "severity":
+            fit_target = (
+                train["injury_count"].astype(float)
+                + POISSON_FATAL_WEIGHT * train["fatal_count"].astype(float)
+            )
+        else:
+            raise ValueError(f"Unknown POISSON_TARGET_KIND: {POISSON_TARGET_KIND}")
+        fit_kwargs = {}
     elif MODEL_KIND == "lambdarank":
         train["rank_partition"] = (
             pd.util.hash_pandas_object(train["segment_id"], index=False).to_numpy()
@@ -561,7 +607,7 @@ def main() -> None:
         }
     model.fit(train[model_features], fit_target, **fit_kwargs)
     fit_seconds = time.perf_counter() - fit_started
-    if MODEL_KIND in {"severity_regression", "lambdarank"}:
+    if MODEL_KIND in {"severity_regression", "poisson_severity", "lambdarank"}:
         score = model.predict(val[model_features])
     else:
         score = model.predict_proba(val[model_features])[:, 1]
@@ -633,6 +679,13 @@ def main() -> None:
             "temporal_aadt": TEMPORAL_AADT,
             "aadt_panel_start_year": AADT_PANEL_START_YEAR if TEMPORAL_AADT else None,
             "road_feature_source": ROAD_FEATURE_SOURCE,
+            "train_window_stride": TRAIN_WINDOW_STRIDE,
+            "poisson_fatal_weight": (
+                POISSON_FATAL_WEIGHT if MODEL_KIND == "poisson_severity" else None
+            ),
+            "poisson_target_kind": (
+                POISSON_TARGET_KIND if MODEL_KIND == "poisson_severity" else None
+            ),
             "fixed_universe_source": str(ROAD_PATH.relative_to(REPO_ROOT)),
         },
     }

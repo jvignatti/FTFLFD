@@ -258,3 +258,37 @@ Untouched confirmation splits remain sealed: B1=2022, B2=2023, B3=2024-2025,
 and B4=2026. They will not be opened for model selection; a development-set
 pass must occur first. Future metrics include explicit AADT source, temporal
 panel status, panel start year, road-feature source, and fixed-universe source.
+
+## Autonomous continuation: iterations 072-075
+
+The next cycle tested an HSM-motivated crash-frequency objective and an
+independent, pre-validation rurality signal. FHWA's SPF guidance motivates
+Poisson/negative-binomial frequency models, separate severity outcomes, AADT,
+and roadway exposure. The Census feature source is the official 2015 TIGER
+tract geometry joined to the official 2010 Census Gazetteer (POP10/ALAND), not
+a current or validation-period estimate.
+
+| Iteration | Controlled change | Fatal recall | Precision | Flag rate | Decision / evidence |
+|---|---|---:|---:|---:|---|
+| 072 | Non-overlapping stride-5 Poisson severity count; fatal weight 25 | 0.4172 | >=0.05 | <=0.30 | Reject standalone; useful score diversity |
+| 073 | Non-overlapping fatal-only Poisson count | 0.4035 | >=0.05 | <=0.30 | Reject; also adds no useful union lift |
+| 074 | Add historically certified speed features to eligible parent | 0.4172 | >=0.05 | <=0.30 | Reject |
+| 075 | Add 2010 Census tract population, density, area, and rural flag | 0.4522 | 0.05005 | 0.07092 | New standalone leader but below 0.50 gate |
+
+Iteration 075 used all 184 Vermont tracts (2010 population 625,741). The first
+Census API route required a key and produced no artifact; the reproducible
+downloader was switched to official no-key TIGER/Gazetteer files. Before model
+fit, inspection caught and corrected an accidentally nested traffic-research
+merge. Ruff and all 17 tests passed afterward, so no failed wiring attempt is
+counted as an experiment.
+
+Exact eligible score diagnostics show that iteration 070 OR 072 remains the
+best development policy: fatal recall 0.4600, precision 0.05015, flag rate
+0.07021. Pairing 075 with 070 reaches 0.4503 and pairing it with 072 reaches
+0.4561; a three-model OR reaches only 0.4444 on the diagnostic grid. Thus the
+Census hypothesis improves the standalone ranker but does not close the gate.
+No confirmation split has been opened and no success claim is authorized.
+
+Accountability: the user-owned `experiments/iter_001/feature_importance.csv`
+remains untouched and unstaged. No Claude-side memory record or configuration
+was modified.

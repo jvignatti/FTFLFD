@@ -25,6 +25,7 @@ __pycache__/
 !data/raw/pull_curve_inventory.py
 !data/raw/pull_roadway_inventory.py
 !data/raw/pull_intersection_inventory.py
+!data/raw/pull_census_density.py
 
 # Reproducible generated experiment payloads (metrics/configs remain tracked)
 experiments/**/train_expanding_rates.parquet

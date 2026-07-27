@@ -535,6 +535,50 @@ def build_grid_traffic_research_features(
     return result
 
 
+def build_grid_census_density_features(
+    tracts: gpd.GeoDataFrame, universe: pd.DataFrame
+) -> pd.DataFrame:
+    """Attach pre-validation Census population density to road-cell centroids."""
+    required = {
+        "census2010_population",
+        "census2010_population_per_km2",
+        "tract_area_km2",
+        "geometry",
+    }
+    missing = required.difference(tracts.columns)
+    if missing:
+        raise ValueError(f"Missing Census density columns: {sorted(missing)}")
+    points = universe[["segment_id", "grid_row", "grid_col"]].copy()
+    points["geometry"] = gpd.points_from_xy(
+        GRID_ORIGIN_LON + (points["grid_col"] + 0.5) * GRID_CELL_LON,
+        GRID_ORIGIN_LAT + (points["grid_row"] + 0.5) * GRID_CELL_LAT,
+    )
+    centroids = gpd.GeoDataFrame(points, geometry="geometry", crs=4326)
+    source = tracts.to_crs(4326)[list(required)]
+    joined = gpd.sjoin(centroids, source, how="left", predicate="within")
+    result = joined[[
+        "segment_id",
+        "census2010_population",
+        "census2010_population_per_km2",
+        "tract_area_km2",
+    ]].drop_duplicates("segment_id")
+    result["log1p_census_population_density"] = np.log1p(
+        result["census2010_population_per_km2"].clip(lower=0)
+    )
+    result["log1p_census_tract_population"] = np.log1p(
+        result["census2010_population"].clip(lower=0)
+    )
+    result["census_rural_density"] = (
+        result["census2010_population_per_km2"].lt(50)
+    ).astype(float)
+    return universe[["segment_id"]].merge(
+        result,
+        on="segment_id",
+        how="left",
+        validate="one_to_one",
+    ).fillna(0.0)
+
+
 def build_grid_hcl_features(
     intersections: gpd.GeoDataFrame,
     segments: gpd.GeoDataFrame,
