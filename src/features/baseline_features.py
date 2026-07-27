@@ -320,6 +320,80 @@ def compute_rolling_segment_counts(
     return pd.DataFrame(values, columns=columns, index=windows.index)
 
 
+CRASH_PROFILE_COLUMNS = [
+    "prior_night_fraction",
+    "prior_impaired_fraction",
+    "prior_headon_fraction",
+    "prior_single_vehicle_fraction",
+    "prior_vulnerable_user_fraction",
+]
+
+
+def compute_expanding_crash_profile(
+    windows: pd.DataFrame,
+    historical_crashes: pd.DataFrame,
+) -> pd.DataFrame:
+    """Compute strictly-prior segment crash-context fractions.
+
+    These attributes describe past crashes, not the future event being predicted.
+    Fractions use no full-period prior or smoothing constant, so training rows cannot
+    inherit information from crashes later than their prediction timestamp.
+    """
+    required_windows = {"segment_id", "window_start"}
+    required_crashes = {
+        "segment_id",
+        "event_date",
+        "DayNight",
+        "Impairment",
+        "DirOfCollision",
+        "Involving",
+    }
+    if missing := required_windows - set(windows.columns):
+        raise ValueError(f"Windows missing required columns: {sorted(missing)}")
+    if missing := required_crashes - set(historical_crashes.columns):
+        raise ValueError(f"Crashes missing required columns: {sorted(missing)}")
+
+    work = windows[["segment_id", "window_start"]].reset_index(drop=True).copy()
+    work["window_start"] = pd.to_datetime(work["window_start"])
+    crashes = historical_crashes.dropna(subset=["segment_id", "event_date"]).copy()
+    crashes["event_date"] = pd.to_datetime(crashes["event_date"])
+    crashes = crashes.sort_values(["segment_id", "event_date"], kind="mergesort")
+    values = np.zeros((len(work), len(CRASH_PROFILE_COLUMNS)), dtype=np.float32)
+    crash_groups = {
+        key: group for key, group in crashes.groupby("segment_id", sort=False)
+    }
+
+    for segment_id, positions in work.groupby("segment_id", sort=False).indices.items():
+        group = crash_groups.get(segment_id)
+        if group is None:
+            continue
+        event_ns = group["event_date"].to_numpy(dtype="datetime64[ns]").astype("int64")
+        window_ns = (
+            work.iloc[positions]["window_start"]
+            .to_numpy(dtype="datetime64[ns]")
+            .astype("int64")
+        )
+        cutoffs = np.searchsorted(event_ns, window_ns, side="left")
+        collision = group["DirOfCollision"].fillna("").astype(str)
+        involving = group["Involving"].fillna("").astype(str)
+        indicators = np.column_stack(
+            [
+                group["DayNight"].eq("Night"),
+                group["Impairment"].notna(),
+                collision.eq("Head On"),
+                collision.eq("Single Vehicle Crash"),
+                involving.isin(["Motorcycle", "Pedestrian", "Bicycle"]),
+            ]
+        ).astype(np.int32)
+        cumulative = np.vstack(
+            [np.zeros((1, indicators.shape[1]), dtype=np.int32), indicators.cumsum(0)]
+        )
+        counts = cumulative[cutoffs]
+        denominator = np.maximum(cutoffs, 1)[:, None]
+        values[positions] = counts / denominator
+    return pd.DataFrame(values, columns=CRASH_PROFILE_COLUMNS, index=windows.index)
+
+
 def compute_expanding_spatial_kde(
     windows: pd.DataFrame,
     historical_crashes: pd.DataFrame,

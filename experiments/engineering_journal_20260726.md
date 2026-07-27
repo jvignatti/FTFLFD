@@ -292,3 +292,43 @@ No confirmation split has been opened and no success claim is authorized.
 Accountability: the user-owned `experiments/iter_001/feature_importance.csv`
 remains untouched and unstaged. No Claude-side memory record or configuration
 was modified.
+
+## Autonomous continuation: diagnostics and iterations 076-080
+
+Error analysis showed missed fatal windows have much less prior site history
+and lower AADT than captured windows. Two policy diagnostics tested whether
+the model had usable scores that were merely miscalibrated:
+
+- separate thresholds below/above Census density cutoffs of 25, 50, 100, and
+  250 persons/km2 peaked at 0.4600 fatal recall (iteration 072, cutoff 25), no
+  better than the existing iteration 070 OR 072 policy;
+- within-cycle, month, and year percentile normalization did not improve any
+  of iterations 070, 072, or 075. Cycle/month normalization reduced recall.
+
+These diagnostics reject subgroup thresholding and temporal score-scale drift
+as explanations for the remaining gap. The limitation is missing ranking
+signal, not the statewide numeric threshold.
+
+| Iteration | Controlled change | Fatal recall | Precision | Flag rate | Decision / evidence |
+|---|---|---:|---:|---:|---|
+| 076 | Five strictly-prior segment crash-context fractions (night, impairment, head-on, single vehicle, vulnerable users) | 0.4464 | 0.05001 | 0.07136 | Reject; predictive splits but redundant, no union lift |
+| 077 | Direct full-panel fatal-window binary classifier | 0.1053 | 0.05005 | 0.02150 | Reject; severe rare-target generalization failure and no rescue lift |
+| 078 | Independent fatal-vs-injury conditional classifier | 0.0000 | 0.14286 | 0.00001 | Reject; conditional severity score does not transfer to the full universe or rescue the leader |
+| 079 | Moderate capacity: 63 leaves and 250-row minimum leaves | 0.4230 | 0.05014 | 0.07066 | Reject; confirms geometry model overfits above 31 leaves |
+| 080 | Gradient-based one-side sampling (GOSS) | 0.4347 | 0.05006 | 0.07025 | Reject; hard-gradient sampling did not improve rare-fatal ranking |
+
+Iteration 076 added a dedicated leakage test: a crash exactly at prediction
+time is excluded from every profile fraction. All 18 tests and Ruff pass.
+Iterations 077 and 078 distinguish direct fatal-vs-all learning from the
+previous Poisson fatal-count model and from the earlier multiplied two-stage
+score; neither independent severity score adds value under exact OR/AND policy
+diagnostics. Iteration 080 was motivated by Ke et al., *LightGBM: A Highly
+Efficient Gradient Boosting Decision Tree* (NeurIPS 2017), which retains
+large-gradient examples during split estimation, and by LightGBM's official
+`goss` parameter documentation. Its empirical result rejects the hypothesis
+for this task.
+
+The eligible development leader remains iteration 075 standalone at 0.4522
+fatal recall and iteration 070 OR 072 as policy leader at 0.4600 recall,
+0.05015 precision, and 0.07021 flag rate. Confirmation splits B1-B4 remain
+sealed. No success claim is authorized.

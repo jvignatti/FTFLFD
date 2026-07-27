@@ -17,10 +17,12 @@ from xgboost import XGBClassifier
 
 from src.evaluation.constrained import find_best_operating_point, moving_block_bootstrap_ci
 from src.features.baseline_features import (
+    CRASH_PROFILE_COLUMNS,
     FEATURE_COLUMNS,
     add_calendar_features,
     add_extended_calendar_features,
     compute_expanding_segment_rates,
+    compute_expanding_crash_profile,
     compute_rolling_segment_counts,
     compute_expanding_spatial_kde,
     compute_segment_rates,
@@ -102,6 +104,7 @@ NUM_LEAVES = 31
 MIN_CHILD_SAMPLES = 500
 TWO_STAGE_SEVERITY = False
 MODEL_KIND = "lightgbm"
+BOOSTING_TYPE = "gbdt"
 SEVERITY_TARGET_BONUS = 4.0
 POISSON_FATAL_WEIGHT = 25.0
 POISSON_TARGET_KIND = "severity"
@@ -112,6 +115,7 @@ POSITIVE_CLASS_WEIGHT: float | None = None
 MONTHLY_HISTORY = False
 NEIGHBOR_RADIUS = 0
 ROLLING_HISTORY = False
+CRASH_PROFILE_HISTORY = False
 ROLLING_FEATURES = [
     f"recent_{days}d_{severity}_count"
     for days in (30, 90, 365)
@@ -398,6 +402,9 @@ def main() -> None:
     rates = compute_expanding_segment_rates(train, train_crashes)
     for column in rates:
         train[column] = rates[column].to_numpy()
+    if CRASH_PROFILE_HISTORY:
+        train_profile = compute_expanding_crash_profile(train, train_crashes)
+        train[CRASH_PROFILE_COLUMNS] = train_profile.to_numpy()
     if SPATIAL_KDE:
         train_kde = compute_expanding_spatial_kde(train, train_crashes, universe)
         train[SPATIAL_KDE_FEATURES] = train_kde[SPATIAL_KDE_FEATURES].to_numpy()
@@ -442,6 +449,9 @@ def main() -> None:
         train = train.loc[train["window_start"].isin(training_starts)].copy()
     static = compute_segment_rates(train_crashes).drop(columns="segment_type")
     val = val.merge(static, on="segment_id", how="left", validate="many_to_one")
+    if CRASH_PROFILE_HISTORY:
+        val_profile = compute_expanding_crash_profile(val, train_crashes)
+        val[CRASH_PROFILE_COLUMNS] = val_profile.to_numpy()
     if CORRIDOR_HISTORY:
         assert corridor_map is not None and corridor_crashes is not None
         corridor_static = compute_segment_rates(corridor_crashes).drop(
@@ -556,6 +566,7 @@ def main() -> None:
             class_weight = {0: 1.0, 1: POSITIVE_CLASS_WEIGHT}
         model = LGBMClassifier(
             objective="binary",
+            boosting_type=BOOSTING_TYPE,
             n_estimators=N_ESTIMATORS,
             learning_rate=0.05,
             num_leaves=NUM_LEAVES,
@@ -576,7 +587,9 @@ def main() -> None:
     if MODEL_KIND == "catboost":
         fit_kwargs["cat_features"] = [0]
     fit_target = train[TARGET_COLUMN]
-    if MODEL_KIND == "severity_regression":
+    if MODEL_KIND == "fatal_binary":
+        fit_target = train["has_fatal"]
+    elif MODEL_KIND == "severity_regression":
         fit_target = train["label"] + SEVERITY_TARGET_BONUS * train["has_fatal"]
         sample_weight = 1.0 + 87.0 * train["label"].to_numpy()
         fit_kwargs["sample_weight"] = sample_weight
@@ -605,7 +618,14 @@ def main() -> None:
                 ["window_start", "rank_partition"], sort=False
             ).size().to_numpy(),
         }
-    model.fit(train[model_features], fit_target, **fit_kwargs)
+    if MODEL_KIND == "conditional_fatal":
+        positive_rows = train["label"].eq(1)
+        model.fit(
+            train.loc[positive_rows, model_features],
+            train.loc[positive_rows, "has_fatal"],
+        )
+    else:
+        model.fit(train[model_features], fit_target, **fit_kwargs)
     fit_seconds = time.perf_counter() - fit_started
     if MODEL_KIND in {"severity_regression", "poisson_severity", "lambdarank"}:
         score = model.predict(val[model_features])
