@@ -1,0 +1,80 @@
+{
+  "source": "Official VTrans Trans_RDS.zip archive",
+  "join": "nearest centerline in EPSG:32145, maximum 50 meters",
+  "crash_rows": 109695,
+  "coverage_all_crashes": 0.9460595286931948,
+  "coverage_fatal_crashes": 0.9823321554770318,
+  "candidates": {
+    "FUNCL": {
+      "coverage_training_windows": 0.9681652490886998,
+      "mutual_information_training_label": 0.0034931735182708867,
+      "gate_1_pass": true,
+      "gate_2_pass": false,
+      "segments_mapped": 11952
+    },
+    "AOTCLASS": {
+      "coverage_training_windows": 0.9681652490886998,
+      "mutual_information_training_label": 0.0034352588770360827,
+      "gate_1_pass": true,
+      "gate_2_pass": false,
+      "segments_mapped": 11952
+    },
+    "RPCCLASS": {
+      "coverage_training_windows": 0.9681652490886998,
+      "mutual_information_training_label": 0.003459377896586029,
+      "gate_1_pass": true,
+      "gate_2_pass": false,
+      "segments_mapped": 11952
+    },
+    "NHS": {
+      "coverage_training_windows": 0.9681652490886998,
+      "mutual_information_training_label": 0.0014677951369712525,
+      "gate_1_pass": true,
+      "gate_2_pass": false,
+      "segments_mapped": 11952
+    },
+    "UA": {
+      "coverage_training_windows": 0.9681652490886998,
+      "mutual_information_training_label": 0.0004745448245029888,
+      "gate_1_pass": true,
+      "gate_2_pass": false,
+      "segments_mapped": 11952
+    },
+    "SURFACETYP": {
+      "coverage_training_windows": 0.9681652490886998,
+      "mutual_information_training_label": 0.0013681954804418725,
+      "gate_1_pass": true,
+      "gate_2_pass": false,
+      "segments_mapped": 11952
+    },
+    "ONEWAY": {
+      "coverage_training_windows": 0.9681652490886998,
+      "mutual_information_training_label": 0.0002707925823412395,
+      "gate_1_pass": true,
+      "gate_2_pass": false,
+      "segments_mapped": 11952
+    },
+    "Facility_T": {
+      "coverage_training_windows": 0.9681652490886998,
+      "mutual_information_training_label": 0.0004964127578740607,
+      "gate_1_pass": true,
+      "gate_2_pass": false,
+      "segments_mapped": 11952
+    },
+    "SPEEDLIMIT": {
+      "coverage_training_windows": 0.9681652490886998,
+      "mutual_information_training_label": 0.0004973805368600137,
+      "gate_1_pass": true,
+      "gate_2_pass": false,
+      "segments_mapped": 11952
+    }
+  },
+  "distance_meters": {
+    "median": 0.8883760902330455,
+    "p95": 23.90487241283457,
+    "p99": 42.1129092526167,
+    "max": 49.99791952134736
+  },
+  "road_features": 78195,
+  "gate_3_run": false
+}

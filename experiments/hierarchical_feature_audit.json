@@ -1,0 +1,34 @@
+{
+  "coverage_training_windows": 1.0,
+  "candidates": {
+    "town_crashes_annual": {
+      "coverage": 1.0,
+      "mutual_information": 0.012075477378313049,
+      "spearman": 0.052978929513549135,
+      "gate_1_pass": true,
+      "gate_2_pass": true
+    },
+    "town_fsi_annual": {
+      "coverage": 1.0,
+      "mutual_information": 0.014745594805297468,
+      "spearman": 0.05543146876810117,
+      "gate_1_pass": true,
+      "gate_2_pass": true
+    },
+    "town_fatals_annual": {
+      "coverage": 1.0,
+      "mutual_information": 0.13197723012972729,
+      "spearman": 0.0412459563311238,
+      "gate_1_pass": true,
+      "gate_2_pass": true
+    }
+  },
+  "leakage_safe_candidate": {
+    "name": "expanding_town_fatal_rate",
+    "coverage": 1.0,
+    "mutual_information": 0.002485769824320583,
+    "spearman": 0.032189049457333405,
+    "gate_1_pass": true,
+    "gate_2_pass": false
+  }
+}

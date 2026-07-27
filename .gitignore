@@ -16,3 +16,8 @@ __pycache__/
 .venv/ 
 !data/raw/pull_aadt.py 
 !data/raw/pull_road_centerline.py
+!data/raw/pull_road_centerline_geometry.py
+
+# Reproducible generated experiment payloads (metrics/configs remain tracked)
+experiments/**/train_expanding_rates.parquet
+experiments/**/val_scores.parquet

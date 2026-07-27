@@ -11,6 +11,19 @@
     "sha256": "f85ec5cd47342eabb7395b08e9f4d46f1d68e0321a16924583cecf65172f506e",
     "rows": 179282
   },
+  "external_sources": {
+    "vtrans_centerline_archive": {
+      "file": "Trans_RDS.zip",
+      "sha256": "d5c367dc38a7991ccf524096722730b2cb413c0f2efabc02a304a459144633ab",
+      "source": "https://vtransmaps.vermont.gov/Maps/DataDistribution/Shapefiles_for_Travel_Demand_Model/Trans_RDS.zip",
+      "purpose": "Diagnostic feature screening only; raw file is gitignored"
+    },
+    "vtrans_centerline_shapefile": {
+      "file": "vtrans_centerline/Trans_RDS.shp",
+      "sha256": "275e41b5fc88074d8834e0025f45fb7806984177f4c46b177350ccbd42f2feca",
+      "features": 78195
+    }
+  },
   "yearly": {
     "vt_crashes_2010.csv": {
       "sha256": "2173689ca96232c66d00604ae882c93904e8a5dc694dd8ea298679b84d57b6d0",

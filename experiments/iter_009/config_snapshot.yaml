@@ -1,0 +1,23 @@
+iter_id: iter_009
+date: '2026-07-26'
+predecessor: baseline_reproduction_20260726
+model_class: LogisticRegression
+hyperparameters:
+  C: 1.0
+  max_iter: 1000
+  class_weight: balanced
+  solver: lbfgs
+  random_state: 42
+active_features:
+- segment_crash_rate
+- segment_fatal_rate
+- segment_injury_rate
+- segment_pdo_rate
+- month
+- is_winter
+- is_weekend_heavy
+- segment_type_is_grid
+threshold: 0.5
+feature_change: 'Training segment rates: full-period aggregate -> expanding as-of-window
+  aggregate'
+benchmark_used: false

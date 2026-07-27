@@ -1,0 +1,9 @@
+iteration: 11
+single_change: fatal_case_sample_weight
+fatal_weight_multipliers: [1, 2, 5, 10, 20]
+random_seed: 42
+decision_rule: all_constraints_must_pass
+constraints:
+  fatal_recall_min: 0.50
+  precision_min: 0.05
+  flag_rate_max: 0.30

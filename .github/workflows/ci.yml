@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Lint maintained R&D surface
+        run: >-
+          ruff check
+          src/evaluation/constrained.py
+          src/features/baseline_features.py
+          src/features/hierarchical.py
+          src/features/road_context.py
+          src/training/reproduce_baseline.py
+          src/training/run_iter_009.py
+          src/training/run_iter_010.py
+          src/training/run_iter_011.py
+          tests

@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Clean reproduction of the locked iter_001 specification",
+  "model": "LogisticRegression",
+  "hyperparameters": {
+    "C": 1.0,
+    "max_iter": 1000,
+    "class_weight": "balanced",
+    "solver": "lbfgs",
+    "random_state": 42
+  },
+  "features": [
+    "segment_crash_rate",
+    "segment_fatal_rate",
+    "segment_injury_rate",
+    "segment_pdo_rate",
+    "month",
+    "is_winter",
+    "is_weekend_heavy",
+    "segment_type_is_grid"
+  ],
+  "threshold": 0.5,
+  "train": {
+    "threshold": 0.5,
+    "recall_combined": 0.6330407530630089,
+    "recall_fatal": 0.659776767259198,
+    "recall_injury": 0.6322856342237997,
+    "precision": 0.06097400921336419,
+    "f1": 0.11123403941176647,
+    "flag_rate": 0.14298130798738332,
+    "support_total": 6394710,
+    "support_positive": 88067,
+    "support_fatal": 2419,
+    "support_injury": 85648,
+    "feasible": true
+  },
+  "val": {
+    "threshold": 0.5,
+    "recall_combined": 0.5688446559930765,
+    "recall_fatal": 0.508,
+    "recall_injury": 0.5715965626413387,
+    "precision": 0.05214431910133752,
+    "f1": 0.09553154226831094,
+    "flag_rate": 0.3172414834501087,
+    "support_total": 397344,
+    "support_positive": 11555,
+    "support_fatal": 500,
+    "support_injury": 11055,
+    "feasible": false
+  },
+  "best_feasible_operating_point": null,
+  "val_moving_block_bootstrap_95ci": {
+    "recall_combined": {
+      "lower": 0.5466071463027978,
+      "median": 0.5678626561973675,
+      "upper": 0.586545538236736
+    },
+    "recall_fatal": {
+      "lower": 0.4521661673928831,
+      "median": 0.5112245365453417,
+      "upper": 0.5659144958869436
+    },
+    "recall_injury": {
+      "lower": 0.5469012256410238,
+      "median": 0.5704413092999068,
+      "upper": 0.5907692642429316
+    },
+    "precision": {
+      "lower": 0.04706228023014882,
+      "median": 0.052088309386038145,
+      "upper": 0.05628023383986094
+    },
+    "flag_rate": {
+      "lower": 0.3023540055971652,
+      "median": 0.31683000120802124,
+      "upper": 0.3315830237778852
+    }
+  },
+  "bootstrap": {
+    "method": "circular moving-block bootstrap over window_start cycles",
+    "block_length_cycles": 5,
+    "cycle_step_days": 7,
+    "resamples": 1000,
+    "random_state": 42
+  },
+  "runtime_seconds": {
+    "fit": 3.7150003999704495,
+    "score": 0.5161395000759512,
+    "total": 6.533012799918652
+  },
+  "lineage": {
+    "train_featured_sha256": "bc80ad7c37eaa44e673ff93477b11e4f2a46a7cb8166f1cad114aa3f469d07fe",
+    "val_featured_sha256": "127eaff28a40ea10f506e9537b11896978743a56dfb64eda6aa23a02702847ec",
+    "git_commit_sha": "a987b5c6617f769affd96a65e35b0b4676769e48",
+    "git_dirty": true,
+    "git_status": [
+      "M experiments/iter_001/feature_importance.csv",
+      " M tests/test_evaluation.py",
+      " M tests/test_splitter.py",
+      "?? experiments/baseline_reproduction_20260726/",
+      "?? pytest.ini",
+      "?? src/evaluation/constrained.py",
+      "?? src/training/reproduce_baseline.py"
+    ],
+    "scikit_learn_version": "1.8.0",
+    "pandas_version": "2.3.3"
+  }
+}

@@ -144,6 +144,77 @@ FEATURE_COLUMNS = [
 ]
 
 
+def compute_expanding_segment_rates(
+    windows: pd.DataFrame,
+    historical_crashes: pd.DataFrame,
+) -> pd.DataFrame:
+    """Compute leakage-safe segment rates available at each window start.
+
+    Unlike :func:`compute_segment_rates`, this function is suitable for rows
+    inside the training period. Each row uses only crashes whose event date is
+    strictly earlier than that row's ``window_start``. Rates are annualized by
+    elapsed history, with a one-year minimum denominator to avoid unstable
+    extrapolation during the first year.
+    """
+    required_windows = {"segment_id", "window_start"}
+    required_crashes = {"segment_id", "event_date", "severity_class"}
+    if missing := required_windows - set(windows.columns):
+        raise ValueError(f"Windows missing required columns: {sorted(missing)}")
+    if missing := required_crashes - set(historical_crashes.columns):
+        raise ValueError(f"Crashes missing required columns: {sorted(missing)}")
+
+    work_windows = windows[["segment_id", "window_start"]].reset_index(drop=True).copy()
+    work_windows["window_start"] = pd.to_datetime(work_windows["window_start"])
+    crashes = historical_crashes.dropna(subset=["segment_id", "event_date"]).copy()
+    crashes["event_date"] = pd.to_datetime(crashes["event_date"])
+    crashes = crashes.sort_values(["segment_id", "event_date"], kind="mergesort")
+
+    rate_columns = [
+        "segment_crash_rate",
+        "segment_fatal_rate",
+        "segment_injury_rate",
+        "segment_pdo_rate",
+    ]
+    values = np.zeros((len(work_windows), len(rate_columns)), dtype=np.float64)
+    if crashes.empty:
+        return pd.DataFrame(values, columns=rate_columns, index=windows.index)
+
+    history_start = crashes["event_date"].min()
+    crash_groups = {key: group for key, group in crashes.groupby("segment_id", sort=False)}
+
+    for segment_id, positions in work_windows.groupby("segment_id", sort=False).indices.items():
+        window_group = work_windows.iloc[positions]
+        crash_group = crash_groups.get(segment_id)
+        if crash_group is None:
+            continue
+
+        event_ns = crash_group["event_date"].to_numpy(dtype="datetime64[ns]").astype("int64")
+        window_ns = (
+            window_group["window_start"].to_numpy(dtype="datetime64[ns]").astype("int64")
+        )
+        # side="left" excludes crashes exactly at prediction time.
+        cutoffs = np.searchsorted(event_ns, window_ns, side="left")
+        severity = crash_group["severity_class"].to_numpy()
+        cumulative = np.column_stack(
+            [
+                np.arange(1, len(crash_group) + 1),
+                np.cumsum(severity == "fatal"),
+                np.cumsum(severity == "injury"),
+                np.cumsum(severity == "pdo"),
+            ]
+        )
+        cumulative = np.vstack([np.zeros(4, dtype=np.int64), cumulative])
+        counts = cumulative[cutoffs]
+        elapsed_years = np.maximum(
+            (window_group["window_start"] - history_start).dt.total_seconds().to_numpy()
+            / (365.25 * 24 * 60 * 60),
+            1.0,
+        )
+        values[positions] = counts / elapsed_years[:, None]
+
+    return pd.DataFrame(values, columns=rate_columns, index=windows.index)
+
+
 def prepare_xy(df: pd.DataFrame):
     """Extract feature matrix X and label vector y."""
     X = df[FEATURE_COLUMNS].copy()

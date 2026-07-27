@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "iter_id": "iter_009",
+  "single_change": "Training segment rates: full-period aggregate -> expanding as-of-window aggregate",
+  "model": "LogisticRegression",
+  "threshold": 0.5,
+  "train": {
+    "threshold": 0.5,
+    "recall_combined": 0.6059477443310207,
+    "recall_fatal": 0.5117817279867714,
+    "recall_injury": 0.6086073229964506,
+    "precision": 0.03812130897162333,
+    "f1": 0.07172995213433035,
+    "flag_rate": 0.21890703409536946,
+    "support_total": 6394710,
+    "support_positive": 88067,
+    "support_fatal": 2419,
+    "support_injury": 85648,
+    "feasible": false
+  },
+  "val": {
+    "threshold": 0.5,
+    "recall_combined": 0.685417568152315,
+    "recall_fatal": 0.636,
+    "recall_injury": 0.6876526458616011,
+    "precision": 0.04356555460821255,
+    "f1": 0.08192397207137317,
+    "flag_rate": 0.4575254691149231,
+    "support_total": 397344,
+    "support_positive": 11555,
+    "support_fatal": 500,
+    "support_injury": 11055,
+    "feasible": false
+  },
+  "best_feasible_operating_point": null,
+  "val_moving_block_bootstrap_95ci": {
+    "recall_combined": {
+      "lower": 0.6615507939179344,
+      "median": 0.6845875781957472,
+      "upper": 0.7066350479436805
+    },
+    "recall_fatal": {
+      "lower": 0.5880683411066085,
+      "median": 0.6359830620547111,
+      "upper": 0.6780402097422147
+    },
+    "recall_injury": {
+      "lower": 0.6622157441944351,
+      "median": 0.6868317937713215,
+      "upper": 0.7096787986969029
+    },
+    "precision": {
+      "lower": 0.039740357303278635,
+      "median": 0.04353264814136376,
+      "upper": 0.04659917953993148
+    },
+    "flag_rate": {
+      "lower": 0.43130605973665137,
+      "median": 0.4567880728034147,
+      "upper": 0.48369920018925666
+    }
+  },
+  "delta_vs_reproduced_baseline": {
+    "recall_combined": 0.11657291215923848,
+    "recall_fatal": 0.128,
+    "recall_injury": 0.1160560832202624,
+    "precision": -0.008578764493124974,
+    "f1": -0.013607570196937771,
+    "flag_rate": 0.14028398566481437
+  },
+  "decision": "rejected",
+  "runtime_seconds": {
+    "feature_engineering": 7.58667059999425,
+    "fit": 3.749864500015974,
+    "score": 0.5155974000226706,
+    "total": 14.904983900021762
+  },
+  "lineage": {
+    "train_featured_sha256": "bc80ad7c37eaa44e673ff93477b11e4f2a46a7cb8166f1cad114aa3f469d07fe",
+    "val_featured_sha256": "127eaff28a40ea10f506e9537b11896978743a56dfb64eda6aa23a02702847ec",
+    "train_crashes_sha256": "86532fa55aca80b4533131bf7bec31acbbd34b2549a6ad7225812ed2ee400be2",
+    "train_expanding_rates_sha256": "fe503657f9fd6ac2048ece1db7487ea379dac270c4795ae9703333c76c606979",
+    "git_commit_sha": "a987b5c6617f769affd96a65e35b0b4676769e48",
+    "git_dirty": true,
+    "git_status": [
+      "M experiments/iter_001/feature_importance.csv",
+      " M src/features/baseline_features.py",
+      " M tests/test_evaluation.py",
+      " M tests/test_features.py",
+      " M tests/test_splitter.py",
+      "?? experiments/baseline_reproduction_20260726/",
+      "?? experiments/iter_009/",
+      "?? pytest.ini",
+      "?? src/evaluation/constrained.py",
+      "?? src/training/reproduce_baseline.py",
+      "?? src/training/run_iter_009.py"
+    ],
+    "random_seed": 42,
+    "scikit_learn_version": "1.8.0",
+    "pandas_version": "2.3.3"
+  }
+}

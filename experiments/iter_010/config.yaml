@@ -1,0 +1,9 @@
+iteration: 10
+single_change: expanding_rate_burn_in_cutoff
+cutoffs: [2012, 2014, 2016, 2018]
+random_seed: 42
+decision_rule: all_constraints_must_pass
+constraints:
+  fatal_recall_min: 0.50
+  precision_min: 0.05
+  flag_rate_max: 0.30
