@@ -10,6 +10,7 @@ scikit-learn>=1.4,<2.0
 # geospatial
 geopandas>=0.14,<2.0
 shapely>=2.0,<3.0
+rasterio>=1.4,<2.0
 
 # visualization / EDA
 matplotlib>=3.7,<4.0

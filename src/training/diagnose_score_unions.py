@@ -17,9 +17,9 @@ from src.features.road_grid_universe import (
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SCORE_ITERATIONS = (70, 72, 80)
-N_BINS = 500
-RUN_TRIPLES = True
+SCORE_ITERATIONS = (82, 83)
+N_BINS = 2_000
+RUN_TRIPLES = False
 
 
 def main() -> None:

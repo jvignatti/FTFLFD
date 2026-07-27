@@ -332,3 +332,51 @@ The eligible development leader remains iteration 075 standalone at 0.4522
 fatal recall and iteration 070 OR 072 as policy leader at 0.4600 recall,
 0.05015 precision, and 0.07021 flag rate. Confirmation splits B1-B4 remain
 sealed. No success claim is authorized.
+
+## USGS terrain cycle: iterations 081-085
+
+Problem: missed fatal windows are disproportionately sparse-history, low-AADT
+rural cells, and ARAN grade measurements do not provide complete statewide
+terrain coverage. FHWA rural-road guidance identifies high speeds, steep
+pavement drop-offs, and roadside geometry as contributors to severe rural
+crashes. The Highway Safety Manual project-development worksheets also include
+grade among rural two-lane crash modification factors. This motivated a
+temporally stable topography signal rather than another current road snapshot.
+
+Source and implementation:
+
+- official USGS 3DEP 1-arc-second seamless DEM tiles from The National Map:
+  `https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/`;
+- 12 one-degree tiles cover the fixed road cells plus the northern sampling
+  boundary; the generated manifest records URL, byte count, and SHA-256 for
+  every tile;
+- nine samples per fixed road cell produce mean elevation, within-cell relief,
+  elevation standard deviation, and a geodesic local-grade proxy;
+- all 20,282 road cells have complete features. Elevation spans 29.6-1,093.4 m,
+  relief 0-553.0 m, and grade proxy 0-50.8%; raw rasters and generated features
+  remain ignored while the downloader/extractor is tracked;
+- Rasterio was added to reproducible dependencies. The initial extractor run
+  downloaded the expected nine tiles, then disclosed that edge samples north
+  of 45 degrees require three adjacent tiles. The deterministic tile list was
+  corrected before any model fit; no partial extraction is experimental data.
+
+| Iteration | Controlled change | Fatal recall | Precision | Flag rate | Decision / evidence |
+|---|---|---:|---:|---:|---|
+| 081 | Add USGS terrain to eligible iteration 070 | 0.4366 | 0.05017 | 0.07039 | Reject standalone and ensemble; terrain alone displaces stronger features |
+| 082 | Add terrain to Census-density iteration 075 | **0.4542** | 0.05002 | 0.07119 | New eligible standalone leader, still below gate |
+| 083 | Change enriched binary model to stride-5 Poisson severity, fatal weight 25 | 0.4425 | 0.05004 | 0.06887 | Reject standalone; retain as complementary score |
+| 084 | Poisson fatal weight 25 -> 10 | 0.4094 | 0.05002 | 0.06973 | Reject |
+| 085 | Poisson fatal weight 25 -> 50 | 0.4269 | 0.05012 | 0.06736 | Reject |
+
+Exact policy evidence materially improves: iteration 082 OR 083 reaches fatal
+recall **0.4717** (242/513 fatal windows), precision 0.05009, and flag rate
+0.07040. This exceeds the prior 070 OR 072 leader by six fatal windows. A
+2,000x2,000 rank-grid confirmation reproduces 0.4717 (precision 0.05004,
+flag rate 0.07047), showing the result is not an artifact of the earlier
+500-bin diagnostic. Poisson weights 10 and 50, their pairwise unions, and
+three-model unions do not improve it.
+
+The target remains unmet: success requires at least 257/513 fatal windows and
+the leader captures 242. Confirmation splits B1-B4 remain sealed. No success
+claim is authorized. The user-owned iteration-001 feature-importance file and
+Claude-side memory/configuration remain untouched.

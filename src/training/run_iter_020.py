@@ -63,6 +63,7 @@ SPEED_LIMIT_PATH = REPO_ROOT / "data" / "raw" / "vtrans_speed_limits.gpkg"
 CENSUS_DENSITY_PATH = (
     REPO_ROOT / "data" / "raw" / "vermont_census2010_tract_density.gpkg"
 )
+TERRAIN_PATH = REPO_ROOT / "data" / "raw" / "usgs_terrain_grid.parquet"
 CURVE_INVENTORY_PATH = (
     REPO_ROOT
     / "data"
@@ -153,6 +154,7 @@ VERTICAL_CURVE_FEATURES: list[str] = []
 INTERSECTION_INVENTORY_FEATURES: list[str] = []
 TRAFFIC_RESEARCH_FEATURES: list[str] = []
 CENSUS_DENSITY_FEATURES: list[str] = []
+TERRAIN_FEATURES: list[str] = []
 CORRIDOR_HISTORY = False
 CORRIDOR_ID_COLUMN = "corridor_id"
 CORRIDOR_FEATURES = [
@@ -186,6 +188,7 @@ ALL_FEATURES = (
     + TRAFFIC_RESEARCH_FEATURES
     + AADT_TREND_FEATURES
     + CENSUS_DENSITY_FEATURES
+    + TERRAIN_FEATURES
 )
 
 
@@ -316,6 +319,13 @@ def main() -> None:
             build_grid_census_density_features(census_tracts, universe)[
                 ["segment_id", *CENSUS_DENSITY_FEATURES]
             ],
+            on="segment_id",
+            validate="one_to_one",
+        )
+    if TERRAIN_FEATURES:
+        terrain = pd.read_parquet(TERRAIN_PATH)
+        exposure = exposure.merge(
+            terrain[["segment_id", *TERRAIN_FEATURES]],
             on="segment_id",
             validate="one_to_one",
         )
