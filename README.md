@@ -12,12 +12,13 @@ Identify road segments with elevated risk of fatal or injury crashes within the 
 
 - **Dataset:** 179,282 Vermont crash records (2010-2026) from VTrans
 - **Pipeline:** Ingestion -> splitting -> window generation -> features -> training -> constrained evaluation
-- **Reference model:** Logistic regression. Its reproduced default operating point is **not deployable** because its 31.72% flag rate exceeds the 30% operational budget.
-- **Validation result:** Recall 56.88%, fatal recall 50.80%, precision 5.21%, flag rate 31.72% on 2020-2021.
-- **Decision:** No new champion was promoted. Leakage-safe segment rates, burn-in periods, and fatal weighting did not produce an operating point satisfying all constraints.
-- **Known blocker:** The validation universe is selected using segments observed in the future evaluation period. This must be replaced with a deployment-available road inventory before predictive claims are production-ready.
+- **Evaluation universe:** 20,282 fixed road-grid cells derived from official VTrans geometry, independent of crash outcomes.
+- **Coverage:** 99.42% of validation crashes and 99.19% of validation fatal crashes.
+- **Corrected reference result:** At the 30% flag budget, fatal recall is 79.14% but precision is only 1.65%. At the 5% precision floor, fatal recall is 39.77% with a 6.80% flag rate.
+- **Decision:** No model is deployable and no champion was promoted. Exact threshold search found no point satisfying fatal recall >=50%, precision >=5%, and flag rate <=30%.
+- **Legacy warning:** Historical hybrid-window metrics used a future outcome-selected universe and are not valid deployment estimates.
 
-These values are independently reproduced in `experiments/baseline_reproduction_20260726/metrics.json`. See the [autonomous R&D report](docs/research/2026-07-26_autonomous_rd_report.md) for confidence intervals, controlled experiments, and limitations.
+Corrected results are stored in `experiments/iter_012/metrics.json`. See the [autonomous R&D report](docs/research/2026-07-26_autonomous_rd_report.md) for confidence intervals, controlled experiments, and limitations.
 
 ## How It Works
 

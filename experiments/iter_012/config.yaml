@@ -1,0 +1,6 @@
+iteration: 12
+single_change: fixed_geometry_road_grid_universe
+road_grid_cells: 20282
+window_days: 30
+step_days: 7
+random_seed: 42

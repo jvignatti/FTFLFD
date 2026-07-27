@@ -22,8 +22,12 @@ jobs:
           src/features/baseline_features.py
           src/features/hierarchical.py
           src/features/road_context.py
+          src/features/road_grid_universe.py
           src/training/reproduce_baseline.py
           src/training/run_iter_009.py
           src/training/run_iter_010.py
           src/training/run_iter_011.py
+          src/training/run_iter_012.py
+          src/training/run_iter_013.py
+          src/training/run_iter_014.py
           tests

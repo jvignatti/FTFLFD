@@ -126,3 +126,29 @@ recall is not reliably above 0.50.
 See `docs/technical/09_reproducibility.md`. All claimed numbers are stored in
 machine-readable JSON/CSV files under `experiments/`.
 
+## 11. Deployment-universe correction (2026-07-27)
+
+This section supersedes the earlier statement that the future-selected universe
+remains unresolved. Iteration 012 replaced it with 20,282 fixed cells
+intersecting 78,195 official VTrans road polylines. The universe covers 99.42%
+of validation crashes and 99.19% of validation fatal crashes. Training uses
+10,506,076 segment-window rows and validation uses 2,048,482 rows.
+
+The correction changes measured validation prevalence from 2.91% under the
+future-selected universe to 0.56%. At the 30% budget, reference fatal recall is
+0.7914 (95% moving-block CI 0.7326-0.8505), precision is 0.0165, and no exact
+threshold is feasible. At the precision floor, fatal recall is 0.3977.
+
+Iteration 013 added leakage-safe 3x3 neighborhood histories. All four features
+passed Gate 2 (Spearman 0.073-0.107), but fatal recall at the precision floor
+fell by 0.0214, so the group was rejected. Iteration 014 tested fatal sample
+weights. The best observed gain was 0.0097, but its paired moving-block 95% CI
+was 0.0000-0.0261 and the required fatal recall remained unmet; weighting was
+rejected. Current historical-count features do not provide sufficient ranking
+quality over the deployment universe.
+
+The next research priority is high-coverage exogenous information available at
+prediction time: traffic exposure, speed, geometry, and weather. The 5%
+precision constraint should also be reviewed operationally now that prevalence
+is measured against the full road inventory, without changing it for model
+tuning unless stakeholders formally revise the contract.

@@ -21,6 +21,9 @@ Reproduce controlled experiments:
 .\.venv\Scripts\python.exe -m src.training.run_iter_009
 .\.venv\Scripts\python.exe -m src.training.run_iter_010
 .\.venv\Scripts\python.exe -m src.training.run_iter_011
+.\.venv\Scripts\python.exe -m src.training.run_iter_012
+.\.venv\Scripts\python.exe -m src.training.run_iter_013
+.\.venv\Scripts\python.exe -m src.training.run_iter_014
 ```
 
 Download official road geometry and reproduce feature screens:
@@ -34,4 +37,3 @@ Download official road geometry and reproduce feature screens:
 Do not run or inspect B4 during development. Generated raw geometry, model
 binaries, score vectors, and expanding-rate matrices are ignored. Metrics,
 configuration, code, hashes, and frozen environments are tracked.
-

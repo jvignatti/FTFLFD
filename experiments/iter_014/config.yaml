@@ -1,0 +1,6 @@
+iteration: 14
+single_change: fatal_positive_sample_weight
+multipliers: [1, 2, 5, 10, 20]
+bootstrap_cycles_per_block: 5
+bootstrap_resamples: 1000
+random_seed: 42

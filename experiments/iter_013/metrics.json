@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "iteration": 13,
+  "single_change": "add 3x3 leakage-safe spatial neighborhood history rates",
+  "feature_gate": {
+    "neighbor_crash_rate": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.10694003091372842
+    },
+    "neighbor_fatal_rate": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.07264715401748524
+    },
+    "neighbor_injury_rate": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.10424586264043773
+    },
+    "neighbor_pdo_rate": {
+      "coverage": 1.0,
+      "spearman_with_label": 0.1057263017270676
+    }
+  },
+  "best_feasible_operating_point": null,
+  "best_under_precision_and_budget": {
+    "threshold": 0.5424991271074352,
+    "recall_combined": 0.6027753686036427,
+    "recall_fatal": 0.3762183235867446,
+    "recall_injury": 0.6133248615775619,
+    "precision": 0.05001187332244346,
+    "f1": 0.09236064506269229,
+    "flag_rate": 0.06783901445070056,
+    "support_total": 2048482,
+    "support_positive": 11530,
+    "support_fatal": 513,
+    "support_injury": 11017,
+    "feasible": true
+  },
+  "iter_012_best_under_precision_and_budget": {
+    "threshold": 0.513283149828691,
+    "recall_combined": 0.6052905464006938,
+    "recall_fatal": 0.39766081871345027,
+    "recall_injury": 0.6149587001906145,
+    "precision": 0.05006599902436225,
+    "f1": 0.09248240859759087,
+    "flag_rate": 0.06804843781883366,
+    "support_total": 2048482,
+    "support_positive": 11530,
+    "support_fatal": 513,
+    "support_injury": 11017,
+    "feasible": true
+  },
+  "incremental_fatal_recall": -0.021442495126705652,
+  "accepted": false,
+  "decision": "reject",
+  "runtime_seconds": {
+    "fit": 9.265724800061435,
+    "total": 55.80020850000437
+  },
+  "lineage": {
+    "random_seed": 42,
+    "parent_iteration": 12
+  }
+}

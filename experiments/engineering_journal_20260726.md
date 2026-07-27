@@ -14,4 +14,6 @@ All times America/New_York. Existing history was treated as immutable.
 | 01:18 | Screen multi-granularity context | Added town feature diagnostic and leak-free implementation | Static signal vanished as-of-window; reject |
 | 01:32 | Align loss with fatal priority | iter_011 severity-aware weight sweep | Recall increases only by over-flagging; no feasible cutoff; reject |
 | 01:40 | Finalize evidence and handoff | Audit, report, model card, reproducibility, changelog | Recommend fixed prospective universe plus new exogenous signal |
-
+| 01:55 | Remove outcome-selected validation units | Added official geometry-derived road grid and iter_012 | 20,282 fixed cells; >99% coverage; corrected precision 1.65% at budget; no feasible point |
+| 02:12 | Test multi-scale sparse-risk context | Added 3x3 expanding neighborhood rates and iter_013 | Gate 2 passed, but fatal recall at precision floor fell 2.14 points; reject |
+| 02:25 | Re-test fatal weighting under valid universe | iter_014 plus paired block bootstrap | Observed +0.97 points; CI includes zero and fatal floor still fails; reject |

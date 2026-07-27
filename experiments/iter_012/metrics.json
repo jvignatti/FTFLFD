@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0",
+  "iteration": 12,
+  "single_change": "outcome-selected hybrid split universe -> fixed geometry-derived road grid",
+  "status": "accepted_evaluation_correction_not_model_promotion",
+  "universe": {
+    "source": "data\\raw\\vtrans_centerline\\Trans_RDS.shp",
+    "source_sha256": "275e41b5fc88074d8834e0025f45fb7806984177f4c46b177350ccbd42f2feca",
+    "road_features": 78195,
+    "road_grid_cells": 20282,
+    "cell_dimensions_degrees": [
+      0.009,
+      0.012
+    ]
+  },
+  "coverage": {
+    "train": {
+      "rows": 109695,
+      "matched_rows": 108670,
+      "coverage": 0.990655909567437,
+      "fatal_rows": 566,
+      "matched_fatal_rows": 565,
+      "fatal_coverage": 0.9982332155477032,
+      "injury_coverage": 0.9939507620164126
+    },
+    "val": {
+      "rows": 12964,
+      "matched_rows": 12889,
+      "coverage": 0.994214748534403,
+      "fatal_rows": 124,
+      "matched_fatal_rows": 123,
+      "fatal_coverage": 0.9919354838709677,
+      "injury_coverage": 0.9958217270194986
+    }
+  },
+  "observations": {
+    "train": 10506076,
+    "val": 2048482,
+    "train_positive_rate": 0.008047152904662026,
+    "val_positive_rate": 0.005628558122551235
+  },
+  "model": "LogisticRegression reference specification",
+  "features": [
+    "segment_crash_rate",
+    "segment_fatal_rate",
+    "segment_injury_rate",
+    "segment_pdo_rate",
+    "month",
+    "is_winter",
+    "is_weekend_heavy",
+    "segment_type_is_grid"
+  ],
+  "default_threshold": {
+    "threshold": 0.5,
+    "recall_combined": 0.6176062445793582,
+    "recall_fatal": 0.4074074074074074,
+    "recall_injury": 0.6273940274121812,
+    "precision": 0.04729675876726886,
+    "f1": 0.08786476648775371,
+    "flag_rate": 0.07349832705388673,
+    "support_total": 2048482,
+    "support_positive": 11530,
+    "support_fatal": 513,
+    "support_injury": 11017,
+    "feasible": false
+  },
+  "thirty_percent_budget_threshold": 0.33237181228503043,
+  "at_thirty_percent_budget": {
+    "threshold": 0.33237181228503043,
+    "recall_combined": 0.8831743278404163,
+    "recall_fatal": 0.7914230019493177,
+    "recall_injury": 0.8874466733230462,
+    "precision": 0.016546100950226832,
+    "f1": 0.03248362739687573,
+    "flag_rate": 0.30043319882722913,
+    "support_total": 2048482,
+    "support_positive": 11530,
+    "support_fatal": 513,
+    "support_injury": 11017,
+    "feasible": false
+  },
+  "best_feasible_operating_point": null,
+  "budget_moving_block_bootstrap_95ci": {
+    "recall_combined": {
+      "lower": 0.8698937982720586,
+      "median": 0.8832082922598787,
+      "upper": 0.8961164757775826
+    },
+    "recall_fatal": {
+      "lower": 0.7325649097639162,
+      "median": 0.7906291503964498,
+      "upper": 0.8504502080961867
+    },
+    "recall_injury": {
+      "lower": 0.8734110429703276,
+      "median": 0.8873479601374579,
+      "upper": 0.9006822632344956
+    },
+    "precision": {
+      "lower": 0.014937372043475812,
+      "median": 0.01655587818538684,
+      "upper": 0.01798650515665788
+    },
+    "flag_rate": {
+      "lower": 0.2970868916592872,
+      "median": 0.30041367217285775,
+      "upper": 0.30390226763037215
+    }
+  },
+  "runtime_seconds": {
+    "fit": 6.478576900088228,
+    "total": 28.756650700001046
+  },
+  "lineage": {
+    "git_commit_sha": "d2c6b0315cfcc8137d4d82602189656f501d8ef5",
+    "scikit_learn_version": "1.8.0",
+    "pandas_version": "2.3.3",
+    "random_seed": 42
+  }
+}

@@ -1,0 +1,4 @@
+iteration: 13
+single_change: add_3x3_expanding_neighborhood_rates
+radius_cells: 1
+random_seed: 42
