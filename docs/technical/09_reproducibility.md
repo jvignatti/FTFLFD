@@ -26,6 +26,12 @@ Reproduce controlled experiments:
 .\.venv\Scripts\python.exe -m src.training.run_iter_014
 ```
 
+The complete Codex series continues through iteration 086. Each entry point is
+named `src.training.run_iter_NNN`; the full index, final candidate, data
+provenance, and rerun cautions are published in
+[`agentic_iter/Codex/`](../../agentic_iter/Codex/README.md). Do not bulk-rerun
+the series when the tracked metrics are sufficient for audit.
+
 Download official road geometry and reproduce feature screens:
 
 ```powershell

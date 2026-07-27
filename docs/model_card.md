@@ -1,4 +1,4 @@
-# Model Card: FTFLFD Corrected Logistic Reference (Research Only)
+# Model Card: FTFLFD Final Agentic Candidate (Research Only)
 
 ## Status
 
@@ -13,25 +13,28 @@ risk decisions.
 
 ## Inputs and output
 
-Eight as-of historical road-cell and calendar features produce a binary risk
-score for a 30-day horizon. Predictions cover a fixed 20,282-cell universe
+The final development policy is the logical OR of two eligible rankings:
+iteration 082, a LightGBM classifier using historical crash, road, AADT, ARAN,
+Census, and terrain context; and iteration 083, a stride-5 Poisson
+severity-frequency model. Predictions cover a fixed 20,282-cell universe
 derived from official VTrans road geometry. The source data does not distinguish
 serious from minor injury.
 
 ## Performance
 
-At the 30% operational budget, fatal recall is 0.7914 (95% moving-block CI
-0.7326-0.8505), but precision is only 0.0165. At the 5% precision floor, fatal
-recall is 0.3977 and flag rate is 0.0680. Exact threshold search found no point
-satisfying every locked constraint.
+On the 2020-2021 development interval, the policy reaches fatal recall 0.4717
+(242/513), precision 0.05004, and flag rate 0.07047. It passes precision and
+operational budget but misses the 0.50 recall floor by 15 fatal windows. These
+are development results, not untouched confirmation results.
 
 ## Known invalidities and limitations
 
-The legacy pipeline uses future-in-training aggregates and selects validation
-units from future crash locations. Iteration 012 corrects both issues using
-expanding histories and a fixed official-road universe. The corrected model is
-still research-only because it fails the precision/fatal-recall combination.
-One of 124 validation fatal crashes lacks a usable road-grid coordinate.
+The legacy pipeline used future-in-training aggregates and selected validation
+units from future crash locations. Iteration 012 corrected both issues. Later
+provenance review also disqualified models using a 2024 AADT snapshot for
+2020-2021 predictions. The final eligible pipeline uses historical or stable
+physical covariates, but remains research-only because fatal recall fails.
+Confirmation periods B1-B4 remain sealed.
 
 ## Ethical and operational limitations
 

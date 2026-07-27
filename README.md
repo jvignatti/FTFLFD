@@ -8,17 +8,22 @@ Identify road segments with elevated risk of fatal or injury crashes within the 
 
 **Current limitation:** The source dataset does not distinguish serious from minor injuries. The model treats all injury severities as positive. Serious-injury granularity requires a future data source.
 
-## Current Status (2026-07-26)
+## Current Status (2026-07-27)
 
 - **Dataset:** 179,282 Vermont crash records (2010-2026) from VTrans
 - **Pipeline:** Ingestion -> splitting -> window generation -> features -> training -> constrained evaluation
 - **Evaluation universe:** 20,282 fixed road-grid cells derived from official VTrans geometry, independent of crash outcomes.
 - **Coverage:** 99.42% of validation crashes and 99.19% of validation fatal crashes.
-- **Corrected reference result:** At the 30% flag budget, fatal recall is 79.14% but precision is only 1.65%. At the 5% precision floor, fatal recall is 39.77% with a 6.80% flag rate.
-- **Decision:** No model is deployable and no champion was promoted. Exact threshold search found no point satisfying fatal recall >=50%, precision >=5%, and flag rate <=30%.
+- **Corrected historical reference:** Iteration 067 reaches 42.50% fatal recall at 5.00% precision and a 7.05% flag rate.
+- **Best agentic policy:** The iteration-082/083 OR policy reaches 47.17% fatal recall (242/513), 5.004% precision, and a 7.05% flag rate.
+- **Decision:** No model is deployable and no champion was promoted. The best policy remains 15 fatal windows below the locked 50% recall gate.
 - **Legacy warning:** Historical hybrid-window metrics used a future outcome-selected universe and are not valid deployment estimates.
 
-Corrected results are stored in `experiments/iter_012/metrics.json`. See the [autonomous R&D report](docs/research/2026-07-26_autonomous_rd_report.md) for confidence intervals, controlled experiments, and limitations.
+The human iterations 001-008 remain untouched. Codex iterations 009-086 are
+published and indexed separately in the
+[Codex agentic archive](agentic_iter/Codex/README.md). See the
+[final evaluation handoff](docs/research/2026-07-27_final_evaluation_handoff.md)
+for the complete decision and limitations.
 
 ## How It Works
 
@@ -60,6 +65,7 @@ See `CLAUDE.md` for the authoritative engineering specification.
 | `docs/research/2026-07-26_autonomous_rd_report.md` | Research, experiments, statistics, and decisions |
 | `docs/model_card.md` | Intended use, performance, risks, and limitations |
 | `experiments/engineering_journal_20260726.md` | Timestamped engineering journal |
+| `agentic_iter/Codex/README.md` | Codex iteration archive, accountability index, and final result |
 | `data/raw/INGEST_NOTES.md` | Raw-data documentation and quality issues |
 
 ## Environment
